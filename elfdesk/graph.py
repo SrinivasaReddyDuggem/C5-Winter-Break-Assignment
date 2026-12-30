@@ -43,7 +43,20 @@ def build_prompt(state: State, user_id: str, store: BaseStore) -> list:
     #          4. the thread, trimmed with trim_for_model
     # Why this order: the fixed prompt first, then the facts, then the conversation.
     # ---- your code: TODO 9a ----
-    raise NotImplementedError("TODO 9a is not done yet")
+     # 1. System prompt
+    system = [SystemMessage(SYSTEM_PROMPT)]
+
+    # 2. Long-term memories
+    memories = memory_message(store, user_id)
+
+    # 3. Running summary
+    summary = summary_message(state.get("summary", ""))
+
+    # 4. Trimmed conversation history
+    messages = trim_for_model(state["messages"])
+
+    # Return all messages in the required order
+    return system + memories + summary + messages
     # ---- end of TODO 9a ----
 
 
@@ -79,5 +92,5 @@ def build_graph(checkpointer, store, model=None):
     graph.add_edge("summarise", END)
     # TODO 9b: compile the graph so it saves every chat AND can use the long-term store.
     # ---- your code: TODO 9b ----
-    raise NotImplementedError("TODO 9b is not done yet")
+    return graph.compile(checkpointer=checkpointer,store=store)
     # ---- end of TODO 9b ----

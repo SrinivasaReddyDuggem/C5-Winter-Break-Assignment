@@ -26,7 +26,10 @@ def load_memories(store: BaseStore, user_id: str) -> list[dict]:
     #          Sort the people by key, then build the list of dicts described above.
     # Hint: each search result is an Item with .namespace, .key and .value.
     # ---- your code: TODO 7a ----
-    raise NotImplementedError("TODO 7a is not done yet")
+    
+    items = store.search((user_id,), limit=MEMORY_LIMIT)
+    items.sort(key=lambda item: (item.namespace[1] != "people", item.key))
+    return [{"kind": item.namespace[1], "key": item.key, "value": item.value} for item in items]
     # ---- end of TODO 7a ----
 
 
@@ -49,5 +52,15 @@ def forget_user(store: BaseStore, user_id: str) -> int:
     #          search() returns at most `limit` items, so keep searching until a namespace is empty.
     # Hint: store.delete(namespace, key).
     # ---- your code: TODO 7b ----
-    raise NotImplementedError("TODO 7b is not done yet")
+    deleted = 0
+    for ns in (people_ns(user_id), preferences_ns(user_id)):
+        while True:
+            items = store.search(ns, limit=MEMORY_LIMIT)
+            if not items:
+                break
+            for item in items:
+                store.delete(item.namespace, item.key)
+                deleted += 1
+    return deleted
+    
     # ---- end of TODO 7b ----
